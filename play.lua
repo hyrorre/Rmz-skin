@@ -1612,6 +1612,18 @@ local function main()
 		end
 	end
 
+	-- BMZのFloating HS中は緑数字を1単位で操作するため、固定目標緑数字 (1902) をそのまま使う。
+	local function isFloatingHiSpeed()
+		return main_state.option(1901)
+	end
+
+	local function getGreenNumber()
+		if isFloatingHiSpeed() then
+			return main_state.number(1902)
+		end
+		return getHiSpeed() * 0.6
+	end
+
 -- ========================================================================================================================================================	
 
 -- skin.XX
@@ -2001,7 +2013,7 @@ local function main()
 
 		{id = "lanecover-value", 		src = "play_system_src", x = 0, y = 178, w = 200, h = 21, divx = 10, digit = 4, ref = 14, align = 0},
 		{id = "lanecover-green", 		src = "play_system_src", x = 0, y = 200, w = 200, h = 21, divx = 10, digit = 4, align = 0, value = function()
-			return getHiSpeed() * 0.6
+			return getGreenNumber()
 		end},
 		{id = "lanecover-duration", 	src = "play_system_src", x = 0, y = 222, w = 200, h = 21, divx = 10, digit = 4, align = 0, value = function()
 			return getHiSpeed()
@@ -2726,9 +2738,13 @@ local function main()
 		table.insert(skin.image, {id = "relative-dot", src = "info_system_src", x = 692, y = 481, w = 20, h = 21})
 		append_all(skin.value, {
 			{id = "relative-num", src = "info_system_src", x = 617, y = 66, w = 200, h = 21, divx = 10, digit = 4, align = 0, value = function()
-				return getHiSpeed() * 0.6
+				return getGreenNumber()
 			end},
 			{id = "relative-adot-num", src = "info_system_src", x = 617, y = 66, w = 220, h = 21, divx = 11, digit = 2, align = 0, value = function()
+				if isFloatingHiSpeed() then
+					-- 下2桁だけを表示するため、上位桁を残して小数部を00にする。
+					return main_state.number(1902) * 100
+				end
 				return math.floor(getHiSpeed()  * 60 + 0.5)
 			end}
 		})
