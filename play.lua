@@ -3408,6 +3408,19 @@ local function main()
 	table.insert(skin.destination,{id = "judge"})
 
 	-- fast/slow
+	-- BMZ ref 19170 gives the displayed PGREAT direction (1 = FAST, 2 = SLOW).
+	-- beatoraja returns 0 for an unknown number, so PGREAT stays hidden there.
+	local function defaultTimingSign(option, direction)
+		if main_state.option(241) then
+			return main_state.number(19170) == direction
+		end
+		return main_state.option(option) and eliminateZeroNumber(525)
+	end
+
+	local function defaultTimingMs()
+		return (not main_state.option(241) or main_state.number(19170) ~= 0) and eliminateZeroNumber(525)
+	end
+
 	if not isFastSlowMSCenter() and not isFastSlowMSRnL() then
 		table.insert(skin.source, {id = "fs_char_src", 	path = "parts/fast_slow/character/*.png"})
 		append_all(skin.image, {
@@ -3417,13 +3430,13 @@ local function main()
 		if isFastSlowThresholdDef() and isFastSlowCenter() then
 			append_all(skin.destination, {
 				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1242) and eliminateZeroNumber(525)
+					return defaultTimingSign(1242, 1)
 				end, dst = {
 					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
 					{time = 500}
 				}},
 				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1243) and eliminateZeroNumber(525)
+					return defaultTimingSign(1243, 2)
 				end, dst = {
 					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
 					{time = 500}
@@ -3432,13 +3445,13 @@ local function main()
 		elseif isFastSlowThresholdDef() and isFastSlowRnL() then
 			append_all(skin.destination, {
 				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1242) and eliminateZeroNumber(525)
+					return defaultTimingSign(1242, 1)
 				end, dst = {
 					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
 					{time = 500}
 				}},
 				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1243) and eliminateZeroNumber(525)
+					return defaultTimingSign(1243, 2)
 				end, dst = {
 					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
 					{time = 500}
@@ -3481,9 +3494,7 @@ local function main()
 			table.insert(skin.value, {id = "fsms-num", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 2})
 			if isFastSlowThresholdDef() then
 				table.insert(skin.destination,	{
-					id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
+					id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = defaultTimingMs, dst = {
 						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
 						{time = 500}
 					}
@@ -3507,15 +3518,11 @@ local function main()
 			})
 			if isFastSlowThresholdDef() then
 				append_all(skin.destination, {
-					{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
+					{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = defaultTimingMs, dst = {
 						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
 						{time = 500}
 					}},
-					{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
+					{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = defaultTimingMs, dst = {
 						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER  + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
 						{time = 500}
 					}}
