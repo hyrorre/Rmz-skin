@@ -9,6 +9,7 @@ Rm-skin is simple dark skin for beatoraja inspired by Retsukiya's "R-skin".
 - **The width and height of notes** can be changed freely.
 - **The size and color scheme of the bombs** can be freely changed.
 - **The Fast/Slow threshold** (the interval in milliseconds during which Fast/Slow is hidden) can be freely changed.
+  In Default mode, PGREAT follows bmz-player's FAST/SLOW display setting. Signs can show sub-millisecond timing differences, while the numeric display hides 0 ms. On beatoraja, Default hides PGREAT. Custom uses the skin's own threshold.
 - 4K / 5K / 6K / 7K / 8K / 9K are supported.
 
 ## About Licenses
